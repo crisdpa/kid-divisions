@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🏠 ¡Aprendo a dividir con la casita!</title>
+<style>
+  :root{
+    --dvd:#2b2d42; --dvs:#1e73d8; --quo:#14994a; --prod:#f07b1a;
+    --rem:#8a3ffc; --down:#0a9fa0; --circ:#e83e8c;
+    --bg:#fff8ec; --card:#ffffff;
+    --font:"Comic Sans MS","Chalkboard SE","Marker Felt","Baloo 2",cursive,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:var(--font);color:var(--dvd)}
+  header{text-align:center;padding:18px 10px 4px}
+  header h1{margin:0;font-size:clamp(1.6rem,3.5vw,2.4rem);color:#d6336c}
+  header p{margin:6px 0 0;font-size:1.1rem}
+  .setup{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;
+    background:#fff;margin:14px auto;max-width:1100px;padding:14px 18px;border-radius:22px;
+    box-shadow:0 4px 0 #f3d9b1}
+  .setup label{display:flex;flex-direction:column;font-size:.95rem;align-items:center}
+  .setup input{font-family:var(--font);font-size:1.6rem;width:130px;text-align:center;
+    border:3px solid #f3d9b1;border-radius:14px;padding:4px}
+  #inDivisor{color:var(--dvs);width:90px}
+  .op{font-size:2rem}
+  button{font-family:var(--font);cursor:pointer;border:none;border-radius:16px;font-size:1.15rem;
+    padding:10px 18px;box-shadow:0 4px 0 rgba(0,0,0,.18);transition:transform .1s}
+  button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+  button:disabled{opacity:.4;cursor:default}
+  #go{background:#ffd43b;font-size:1.3rem}
+  .presets{width:100%;text-align:center;font-size:.95rem}
+  .presets button{font-size:1rem;padding:5px 12px;margin:3px;background:#e7f5ff}
+  #err{width:100%;text-align:center;color:#c92a2a;font-weight:bold;min-height:1em}
+  main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,1fr);gap:18px;
+    max-width:1100px;margin:0 auto 20px;padding:0 12px;align-items:start}
+  @media (max-width:820px){main{grid-template-columns:1fr}}
+  .board,.card{background:var(--card);border-radius:22px;box-shadow:0 4px 0 #f3d9b1;padding:14px}
+  .board{position:sticky;top:10px}
+  #svg{width:100%;height:auto;display:block;max-height:80vh}
+  .progress{height:12px;background:#f1f3f5;border-radius:10px;overflow:hidden}
+  #bar{height:100%;background:linear-gradient(90deg,#ffd43b,#ff8787,#da77f2);width:0;transition:width .4s}
+  #tag{display:inline-block;margin-top:12px;background:#ffe3ec;color:#c2255c;padding:4px 14px;border-radius:30px;font-weight:bold}
+  #title{margin:8px 0 6px;font-size:1.55rem}
+  #text{font-size:1.25rem;line-height:1.6}
+  #text p{margin:.4em 0}
+  .c-dvs{color:var(--dvs)} .c-dvd{color:var(--dvd)} .c-quo{color:var(--quo)}
+  .c-prod{color:var(--prod)} .c-rem{color:var(--rem)} .c-down{color:var(--down)} .c-circ{color:var(--circ)}
+  .big{font-size:1.5rem}
+  .nav{display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:8px}
+  #prev{background:#e9ecef} #next{background:#69db7c}
+  #count{font-size:1rem;color:#868e96}
+  /* tabla interactiva */
+  #helper .tbl{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}
+  #helper .tbl button{background:#f8f9fa;font-size:1.15rem;padding:8px;text-align:center}
+  #helper .tbl button.over{background:#ffe3e3;color:#c92a2a}
+  #helper .tbl button.ok{background:#fff3bf}
+  #helper .tbl button.best{background:#b2f2bb;color:#0b7a33;outline:3px solid #2f9e44}
+  #fb{min-height:2.4em;font-size:1.15rem;margin-top:10px;font-weight:bold}
+  #reveal{background:#d0bfff;font-size:1rem;margin-top:8px}
+  .steps{max-width:1100px;margin:0 auto 30px;padding:0 12px}
+  .steps details{background:#fff;border-radius:22px;padding:12px 18px;box-shadow:0 4px 0 #f3d9b1}
+  .steps summary{font-size:1.2rem;cursor:pointer;font-weight:bold}
+  .steps ol{font-size:1.08rem;line-height:1.7;margin:8px 0}
+  .steps li.now{background:#fff3bf;border-radius:8px;font-weight:bold}
+  .result{font-size:1.7rem;text-align:center;background:#ebfbee;border-radius:18px;padding:12px;margin:8px 0}
+  /* SVG */
+  .dig{font-family:var(--font);font-size:42px;text-anchor:middle;dominant-baseline:central;font-weight:bold}
+  .k-dvd{fill:var(--dvd)} .k-dvs{fill:var(--dvs)} .k-quo{fill:var(--quo)} .k-prod{fill:var(--prod)}
+  .k-rem{fill:var(--rem)} .k-down{fill:var(--down)} .k-minus{fill:#e03131}
+  .house{stroke:#2b2d42;stroke-width:4;fill:none;stroke-linecap:round}
+  .circ{fill:none;stroke:var(--circ)}
+  .circ.act{stroke-width:4}
+  .circ.old{stroke-width:2.5;opacity:.3}
+  .rline{stroke:#e03131;stroke-width:4;stroke-linecap:round}
+  .arrow{fill:none;stroke-width:3.5;stroke-linecap:round}
+  .arrow.k-quo{stroke:var(--quo)} .arrow.k-dvs{stroke:var(--dvs)} .arrow.k-down{stroke:var(--down)}
+  .arrow.k-circ{stroke:var(--circ)} .arrow.k-prod{stroke:var(--prod)}
+  .badge{fill:#fff;stroke-width:3}
+  .badgeTxt{font-family:var(--font);font-size:22px;font-weight:bold;text-anchor:middle;dominant-baseline:central}
+  .glow{opacity:.35;animation:pulse 1.4s ease-in-out infinite}
+  .guide{stroke:#adb5bd;stroke-width:2;stroke-dasharray:6 6}
+  .draw{stroke-dasharray:1 1;stroke-dashoffset:1;animation:draw .9s ease forwards}
+  .pop{animation:pop .55s ease both;transform-box:fill-box;transform-origin:center}
+  .fade{animation:fadein .6s ease both}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @keyframes pop{0%{opacity:0;transform:scale(.3)}70%{opacity:1;transform:scale(1.25)}100%{transform:scale(1)}}
+  @keyframes pulse{0%,100%{opacity:.25}50%{opacity:.6}}
+  @keyframes fadein{from{opacity:0}to{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.draw,.pop,.glow,.fade{animation:none;stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<section class="setup">
+  <label>Número de adentro<input id="inDividend" type="number" min="1" max="99999" value="96"></label>
+  <span class="op">÷</span>
+  <label>Número de afuera<input id="inDivisor" type="number" min="1" max="99" value="4"></label>
+  <button id="go">¡Empezar! ✨</button>
+  <div class="presets">Ejemplos:
+    <button data-n="96" data-d="4">96 ÷ 4</button>
+    <button data-n="84" data-d="7">84 ÷ 7</button>
+    <button data-n="72" data-d="6">72 ÷ 6</button>
+    <button data-n="47" data-d="3">47 ÷ 3</button>
+    <button data-n="35" data-d="5">35 ÷ 5</button>
+  </div>
+  <div id="err"></div>
+</section>
+
+<main>
+  <div class="board"><svg id="svg" role="img" aria-label="División con casita"></svg></div>
+  <div class="card">
+    <div class="progress"><div id="bar"></div></div>
+    <div id="tag"></div>
+    <h2 id="title"></h2>
+    <div id="text"></div>
+    <div id="helper"></div>
+    <div class="nav">
+      <button id="prev">⬅ Anterior</button>
+      <span id="count"></span>
+      <button id="next">Siguiente ➡</button>
+    </div>
+  </div>
+</main>
+
+<script>
+const W = 56, H = 64;
+const COL = {dvd:'#2b2d42', dvs:'#1e73d8', quo:'#14994a', prod:'#f07b1a', rem:'#8a3ffc', down:'#0a9fa0', circ:'#e83e8c'};
+const PAL = ['', 'un', 'dos', 'tres', 'cuatro', 'cinco'];
+const NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+const svg = $('svg');
+let steps = [], cur = 0, G = {};
+
+const cx = c => G.X0 + c * W + W / 2;
+const cy = r => G.Y0 + r * H + H / 2;
+const B = (t, k) => `<b class="c-${k}">${t}</b>`;
+
+/* ---------- Generar todos los pasos ---------- */
+function gen(N, d) {
+  const D = String(N).split('').map(Number), n = D.length, ds = String(d), L = ds.length;
+  const divC0 = -L - 0.35;
+  G = { n, X0: (L + 0.6) * W + 14, Y0: 50 };
+  G.divCx = cx(divC0 + (L - 1) / 2);
+
+  const out = [], base = [];
+  let prev = 0, maxRow = 1;
+  const add = e => { base.push(e); if (e.r !== undefined) maxRow = Math.max(maxRow, e.r); };
+  const push = s => {
+    out.push(Object.assign({ temp: [], helper: null, cyc: -1 }, s, { els: base.slice(), fresh: base.length - prev }));
+    prev = base.length;
+  };
+  const glow = (r, c1, c2, k) => ({ t: 'glow', r, c1, c2, k });
+  const dvs = B(d, 'dvs');
+
+  // Casita, divisor y dividendo
+  add({ t: 'house' });
+  for (let j = 0; j < L; j++) add({ t: 'dig', r: 1, c: divC0 + j, ch: ds[j], k: 'dvs' });
+  for (let i = 0; i < n; i++) add({ t: 'dig', r: 1, c: i, ch: D[i], k: 'dvd' });
+  push({
+    num: 0, tag: '¡Empecemos! 🏠', title: `Vamos a resolver ${N} ÷ ${d}`,
+    html: `<p>El número de <b>afuera</b> de la casita es el ${dvs}. Es el número entre el que vamos a repartir.</p>
+           <p>Los números de <b>adentro</b> de la casita son ${B(N, 'dvd')}: es lo que vamos a repartir.</p>
+           <p>La respuesta la vamos a ir escribiendo <b class="c-quo">arriba de la casita</b>. ¡Vamos! 💪</p>`,
+    temp: [glow(1, divC0, divC0 + L - 1, 'dvs'), glow(1, 0, n - 1, 'dvd')]
+  });
+
+  // Paso 1: ¿con cuántos números empezamos?
+  let end = 0, chunk = D[0];
+  const cmp = [];
+  while (chunk < d) {
+    cmp.push(`<p>¿El ${B(chunk, 'dvd')} es mayor o igual que el ${dvs}? ❌ <b>No</b>, el ${d} no cabe en el ${chunk}.</p>`);
+    end++; chunk = chunk * 10 + D[end];
+    cmp.push(`<p>Entonces usamos ${end === 1 ? 'los <b>dos</b> primeros números juntos' : `los <b>${PAL[end + 1]}</b> primeros números juntos`}: el ${B(chunk, 'dvd')}.</p>`);
+  }
+  if (end === 0) {
+    cmp.push(`<p>¿El primer número de adentro, el ${B(chunk, 'dvd')}, es mayor o igual que el de afuera, el ${dvs}? ✅ <b>¡Sí!</b></p>
+              <p>Entonces empezamos <b>solo con el ${chunk}</b>. Lo encerramos en un <span class="c-circ">círculo</span> ⭕.</p>`);
+  } else {
+    cmp.push(`<p>¿El ${B(chunk, 'dvd')} es mayor o igual que el ${dvs}? ✅ <b>¡Sí!</b> Encerramos ${end === 1 ? 'los dos' : 'todos esos'} números en un <span class="c-circ">círculo</span> ⭕.</p>`);
+  }
+  let row = 1, sc = 0, cyc = 0, cs = String(chunk), prevQ = null;
+  const firstEnd = end;
+  add({ t: 'circ', r: 1, c1: 0, c2: end, cyc: 0 });
+  push({ num: 1, tag: 'Paso 1', title: '¿Uno o dos números?', html: cmp.join(''), temp: [glow(1, divC0, divC0 + L - 1, 'dvs')], cyc: 0 });
+
+  let rFinal = null;
+  while (true) {
+    const first = cyc === 0;
+    const q = Math.floor(chunk / d), p = q * d, r = chunk - p;
+    const circLen = end - sc + 1;
+    const lastCircDigit = cs[cs.length - 1];
+
+    // Paso 2 / 10: buscar el número
+    push({
+      num: first ? 2 : 10, tag: first ? 'Paso 2' : 'Paso 10', title: '¿Qué número busco? 🤔', cyc,
+      html: `<p>Nos preguntamos: ¿qué número multiplicado por ${dvs} nos da ${B(chunk, 'circ')}, o <b>casi</b> ${chunk} sin pasarnos?</p>
+             <p>Toca los botones para probar 👇</p>`,
+      helper: { chunk, d, q }
+    });
+
+    // Paso 3 / 11: anotar arriba
+    add({ t: 'dig', r: 0, c: end, ch: q, k: 'quo' });
+    let h3;
+    if (first) {
+      h3 = circLen === 1
+        ? `<p>Escribimos el ${B(q, 'quo')} <b>arriba de la casita</b>, justo encima del número del círculo (el ${lastCircDigit}).</p>`
+        : `<p>En el círculo hay <b>${PAL[circLen]} números</b>, así que el ${B(q, 'quo')} va arriba del <b>último</b> (el de la derecha): <b>encima del ${lastCircDigit}</b>.</p>`;
+    } else {
+      h3 = `<p>Escribimos el ${B(q, 'quo')} arriba de la casita, <b>a la derecha del ${B(prevQ, 'quo')}</b> que ya estaba (justo encima del número que bajamos).</p>`;
+    }
+    if (q === 0) h3 += `<p>⚠️ Aunque sea un <b>0</b>, ¡hay que escribirlo! Si no, el resultado sale mal.</p>`;
+    push({
+      num: first ? 3 : 11, tag: first ? 'Paso 3' : 'Paso 11', title: 'Lo escribo arriba ⬆️', cyc, html: h3,
+      temp: [{ t: 'arrow', k: 'circ',
+        x1: cx(end) + W * 0.5, y1: cy(row),
+        c1x: cx(n - 1) + W * 1.5, c1y: cy(row), c2x: cx(n - 1) + W * 1.5, c2y: cy(0),
+        x2: cx(end) + W * 0.45, y2: cy(0) }]
+    });
+    prevQ = q;
+
+    // Paso 4 / 12: multiplicar
+    const pS = String(p), pStart = end - pS.length + 1, pr = row + 1;
+    for (let i = 0; i < pS.length; i++) add({ t: 'dig', r: pr, c: pStart + i, ch: pS[i], k: 'prod' });
+    const pairs = [];
+    for (let i = pS.length - 1; i >= 0; i--) pairs.push(`el ${B(pS[i], 'prod')} debajo del ${cs[pStart + i - sc]}`);
+    const h4 = `<p>Multiplicamos el de arriba ${B(q, 'quo')} por el de afuera ${dvs}:</p>
+      <p class="big" style="text-align:center">${B(q, 'quo')} × ${dvs} = ${B(p, 'prod')}</p>
+      <p>👀 Sigue las flechas: del ${B(q, 'quo')} al ${dvs} con el <b>×</b>, y del ${dvs} al ${B(p, 'prod')} con el <b>=</b>.</p>` +
+      (pS.length === 1
+        ? `<p>El ${B(p, 'prod')} tiene <b>una cifra</b> ☝️: va debajo del <b>último</b> número del círculo (debajo del ${lastCircDigit}).</p>`
+        : `<p>El ${B(p, 'prod')} tiene <b>${PAL[pS.length]} cifras</b> ✌️: las acomodamos <b>de derecha a izquierda</b>: ${pairs.join(' y ')}.</p>`);
+    const dx1 = G.divCx, dy1 = cy(1) + H * 0.4, dx2 = cx(pStart) - W * 0.55, dy2 = cy(pr), dqx = G.divCx, dqy = cy(pr);
+    push({
+      num: first ? 4 : 12, tag: first ? 'Paso 4' : 'Paso 12 (repetimos el 4)', title: 'Multiplico ✖️', cyc, html: h4,
+      temp: [
+        { t: 'guide', c1: Math.min(sc, pStart), c2: end, r1: row, r2: pr },
+        { t: 'arrow', k: 'quo', x1: cx(end), y1: cy(0) - H * 0.42, c1x: cx(end), c1y: 6, c2x: G.divCx, c2y: 6, x2: G.divCx, y2: cy(1) - H * 0.44, lab: '×' },
+        { t: 'arrow', k: 'dvs', x1: dx1, y1: dy1, qx: dqx, qy: dqy, x2: dx2, y2: dy2, lab: '=', delay: 1 },
+        glow(0, end, end, 'quo'), glow(1, divC0, divC0 + L - 1, 'dvs')
+      ]
+    });
+
+    // Paso 5: signo de resta y línea
+    const lc1 = Math.min(sc, pStart);
+    add({ t: 'minus', r: pr, c: lc1 - 0.6 });
+    add({ t: 'line', r: pr, c1: lc1, c2: end });
+    push({
+      num: first ? 5 : 12, tag: first ? 'Paso 5' : 'Paso 12 (repetimos el 5)', title: 'Preparo la resta ➖', cyc,
+      html: `<p>Ponemos el signo de resta <b style="color:#e03131">−</b> a la izquierda del ${B(p, 'prod')} y una <b style="color:#e03131">línea</b> debajo.</p>
+             <p>Vamos a restar: ${B(chunk, 'circ')} − ${B(p, 'prod')}</p>`
+    });
+
+    // Paso 6: resultado de la resta
+    const rS = String(r), rStart = end - rS.length + 1, rr = row + 2;
+    for (let i = 0; i < rS.length; i++) add({ t: 'dig', r: rr, c: rStart + i, ch: rS[i], k: 'rem' });
+    push({
+      num: first ? 6 : 12, tag: first ? 'Paso 6' : 'Paso 12 (repetimos el 6)', title: 'Resto 🧮', cyc,
+      html: `<p class="big" style="text-align:center">${B(chunk, 'circ')} − ${B(p, 'prod')} = ${B(r, 'rem')}</p>
+             <p>Escribimos el ${B(r, 'rem')} <b>debajo de la línea</b>, también acomodado a la derecha.</p>`
+    });
+
+    // Paso 7: ¿terminamos?
+    const last = end === n - 1;
+    let h7 = `<p>¿El ${B(r, 'rem')} es más chico que el de afuera ${dvs}? ✅ ¡Sí! Va bien.
+              <small>(Si no fuera más chico, el número de arriba era muy pequeño y hay que escoger uno más grande.)</small></p>`;
+    h7 += last
+      ? `<p>¿Queda algún número en la casita por bajar? ❌ <b>No</b>, ya usamos todos.</p><p class="big">🎉 ¡Aquí terminamos!</p>`
+      : `<p>¿Queda algún número en la casita por bajar? ✅ <b>Sí</b>, el ${B(D[end + 1], 'down')}. ¡Seguimos!</p>`;
+    const t7 = [glow(rr, rStart, end, 'rem')];
+    if (!last) t7.push(glow(1, end + 1, n - 1, 'down'));
+    push({ num: 7, tag: 'Paso 7', title: '¿Ya terminamos? 🤔', cyc, html: h7, temp: t7 });
+
+    if (last) { rFinal = { r: rr, c1: rStart, c2: end, v: r }; break; }
+
+    // Paso 8: bajar
+    const nd = D[end + 1];
+    add({ t: 'dig', r: rr, c: end + 1, ch: nd, k: 'down' });
+    push({
+      num: 8, tag: 'Paso 8', title: 'Bajo el siguiente número ⬇️', cyc,
+      html: `<p>Bajamos el siguiente número de la casita, el ${B(nd, 'down')}, y lo ponemos <b>a la derecha</b> del ${B(r, 'rem')}.</p>`,
+      temp: [{ t: 'arrow', k: 'down', x1: cx(end + 1), y1: cy(1) + H * 0.42, qx: cx(end + 1) + W * 0.35, qy: (cy(1) + cy(rr)) / 2, x2: cx(end + 1), y2: cy(rr) - H * 0.42 }]
+    });
+
+    // Paso 9: circular
+    cs = rS + nd; chunk = r * 10 + nd; sc = rStart; end = end + 1; row = rr; cyc++;
+    add({ t: 'circ', r: row, c1: sc, c2: end, cyc });
+    push({
+      num: 9, tag: 'Paso 9', title: 'Encierro el nuevo número ⭕', cyc,
+      html: `<p>Encerramos en un <span class="c-circ">círculo</span> el nuevo número: ${B(cs, 'circ')}` +
+        (r === 0 ? ` (el 0 de adelante no cuenta, así que es un ${B(chunk, 'circ')})` : '') +
+        `.</p><p>Ahora hacemos lo mismo que antes con este número. 🔁</p>`
+    });
+  }
+
+  // Resultado final
+  const Q = Math.floor(N / d), R = N % d;
+  push({
+    num: 99, tag: '¡Listo! 🏆', title: '¡Lo lograste! 🎉', cyc: -1,
+    html: `<div class="result">${N} ÷ ${d} = ${B(Q, 'quo')}${R ? ` <span style="font-size:1.2rem">y sobran</span> ${B(R, 'rem')}` : ''}</div>
+      <p>El resultado está <b class="c-quo">arriba de la casita</b>: ${B(Q, 'quo')}.</p>
+      <p>${R ? `El ${B(R, 'rem')} de hasta abajo es lo que <b>sobra</b> (se llama residuo).` : 'Abajo quedó 0: ¡no sobra nada! La división es exacta.'}</p>
+      <p>✅ Comprobamos: ${B(Q, 'quo')} × ${dvs}${R ? ` + ${B(R, 'rem')}` : ''} = ${N}</p>`,
+    temp: [glow(0, firstEnd, n - 1, 'quo'), glow(rFinal.r, rFinal.c1, rFinal.c2, 'rem')]
+  });
+
+  G.w = G.X0 + (n + 2.4) * W;
+  G.h = G.Y0 + (maxRow + 1) * H + 14;
+  return out;
+}
+
+/* ---------- Dibujar ---------- */
+function mk(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+function draw(e, fresh, s) {
+  switch (e.t) {
+    case 'house': {
+      const x = G.X0 - 6, y = G.Y0 + H + 4, yb = G.Y0 + 2 * H - 2;
+      mk('path', { d: `M ${x} ${yb} Q ${x + 14} ${(y + yb) / 2} ${x} ${y} L ${G.X0 + G.n * W + 8} ${y}`, class: 'house' + (fresh ? ' draw' : ''), pathLength: 1 }, svg);
+      break;
+    }
+    case 'dig':
+      mk('text', { x: cx(e.c), y: cy(e.r), class: `dig k-${e.k}` + (fresh ? ' pop' : '') }, svg).textContent = e.ch;
+      break;
+    case 'minus':
+      mk('text', { x: cx(e.c), y: cy(e.r), class: 'dig k-minus' + (fresh ? ' pop' : '') }, svg).textContent = '−';
+      break;
+    case 'circ':
+      mk('ellipse', {
+        cx: (cx(e.c1) + cx(e.c2)) / 2, cy: cy(e.r),
+        rx: (e.c2 - e.c1 + 1) * W / 2 + 4, ry: H * 0.43,
+        class: 'circ ' + (e.cyc === s.cyc ? 'act' : 'old') + (fresh ? ' draw' : ''), pathLength: 1
+      }, svg);
+      break;
+    case 'line':
+      mk('line', { x1: cx(e.c1) - W * 0.5, x2: cx(e.c2) + W * 0.45, y1: cy(e.r) + H * 0.45, y2: cy(e.r) + H * 0.45, class: 'rline' + (fresh ? ' draw' : ''), pathLength: 1 }, svg);
+      break;
+    case 'glow':
+      mk('rect', { x: cx(e.c1) - W * 0.47, y: cy(e.r) - H * 0.44, width: (e.c2 - e.c1 + 0.94) * W, height: H * 0.88, rx: 12, fill: COL[e.k], class: 'glow' }, svg);
+      break;
+    case 'guide':
+      for (let c = e.c1; c <= e.c2 + 1; c++)
+        mk('line', { x1: cx(c) - W / 2, x2: cx(c) - W / 2, y1: cy(e.r1) - H / 2, y2: cy(e.r2) + H / 2, class: 'guide fade' }, svg);
+      break;
+    case 'arrow': {
+      const cub = e.c1x !== undefined;
+      const d = cub ? `M ${e.x1} ${e.y1} C ${e.c1x} ${e.c1y} ${e.c2x} ${e.c2y} ${e.x2} ${e.y2}` : `M ${e.x1} ${e.y1} Q ${e.qx} ${e.qy} ${e.x2} ${e.y2}`;
+      const st = e.delay ? `animation-delay:${e.delay}s` : '';
+      const holder = e.delay ? mk('g', { class: 'fade', style: st }, svg) : svg;
+      mk('path', { d, class: `arrow k-${e.k} draw`, pathLength: 1, style: st, 'marker-end': `url(#ah-${e.k})` }, holder);
+      if (e.lab) {
+        const mx = cub ? 0.125 * e.x1 + 0.375 * (e.c1x + e.c2x) + 0.125 * e.x2 : 0.25 * e.x1 + 0.5 * e.qx + 0.25 * e.x2;
+        const my = cub ? 0.125 * e.y1 + 0.375 * (e.c1y + e.c2y) + 0.125 * e.y2 : 0.25 * e.y1 + 0.5 * e.qy + 0.25 * e.y2;
+        const g = mk('g', { class: 'fade', style: st }, svg);
+        mk('circle', { cx: mx, cy: my, r: 15, class: 'badge', stroke: COL[e.k] }, g);
+        mk('text', { x: mx, y: my, class: 'badgeTxt', fill: COL[e.k] }, g).textContent = e.lab;
+      }
+      break;
+    }
+  }
+}
+
+function render() {
+  const s = steps[cur];
+  svg.innerHTML = '';
+  svg.setAttribute('viewBox', `0 0 ${G.w} ${G.h}`);
+  const defs = mk('defs', {}, svg);
+  const pat = mk('pattern', { id: 'grid', patternUnits: 'userSpaceOnUse', width: W, height: H, x: G.X0, y: G.Y0 }, defs);
+  mk('path', { d: `M ${W} 0 L 0 0 0 ${H}`, fill: 'none', stroke: '#dbe7f5', 'stroke-width': 1.5 }, pat);
+  for (const k of ['quo', 'dvs', 'down', 'circ', 'prod']) {
+    const m = mk('marker', { id: 'ah-' + k, viewBox: '0 0 10 10', refX: 7, refY: 5, markerWidth: 5, markerHeight: 5, orient: 'auto-start-reverse' }, defs);
+    mk('path', { d: 'M0,0 L10,5 L0,10 z', fill: COL[k] }, m);
+  }
+  mk('rect', { x: 0, y: 0, width: G.w, height: G.h, fill: 'url(#grid)' }, svg);
+
+  const freshFrom = s.els.length - s.fresh;
+  s.temp.filter(t => t.t === 'glow' || t.t === 'guide').forEach(t => draw(t, true, s));
+  s.els.forEach((e, i) => draw(e, i >= freshFrom, s));
+  s.temp.filter(t => t.t !== 'glow' && t.t !== 'guide').forEach(t => draw(t, true, s));
+
+  $('tag').textContent = s.tag;
+  $('title').textContent = s.title;
+  $('text').innerHTML = s.html;
+  renderHelper(s.helper);
+  $('bar').style.width = ((cur + 1) / steps.length * 100) + '%';
+  $('count').textContent = `${cur + 1} / ${steps.length}`;
+  $('prev').disabled = cur === 0;
+  $('next').disabled = cur === steps.length - 1;
+  $('next').textContent = cur === steps.length - 1 ? '🎉 ¡Fin!' : 'Siguiente ➡';
+  document.querySelectorAll('#stepList li').forEach(li => li.classList.toggle('now', +li.dataset.n === s.num));
+}
+
+function renderHelper(h) {
+  const box = $('helper');
+  box.innerHTML = '';
+  if (!h) return;
+  const tbl = document.createElement('div');
+  tbl.className = 'tbl';
+  const fb = document.createElement('div');
+  fb.id = 'fb';
+  const btns = [];
+  const judge = (k, b, say) => {
+    const v = k * h.d;
+    b.innerHTML = `${k} × ${h.d} = <b>${v}</b>`;
+    if (v > h.chunk) { b.className = 'over'; if (say) fb.innerHTML = `❌ ${k} × ${h.d} = ${v}, ¡se pasa de ${h.chunk}! Prueba uno más chico.`; }
+    else if (k === h.q) { b.className = 'best'; if (say) fb.innerHTML = `🎉 ¡Muy bien! ${k} × ${h.d} = ${v} es el que más se acerca a ${h.chunk} sin pasarse. ¡El número es el <span class="c-quo">${k}</span>!`; }
+    else { b.className = 'ok'; if (say) fb.innerHTML = `👍 ${v} cabe en ${h.chunk}, pero… ¿habrá uno que se acerque más?`; }
+  };
+  for (let k = (h.q === 0 ? 0 : 1); k <= 9; k++) {
+    const b = document.createElement('button');
+    b.textContent = `${k} × ${h.d} = ?`;
+    b.onclick = () => judge(k, b, true);
+    btns.push([k, b]);
+    tbl.appendChild(b);
+  }
+  const rv = document.createElement('button');
+  rv.id = 'reveal';
+  rv.textContent = '👀 Ver la respuesta';
+  rv.onclick = () => {
+    btns.forEach(([k, b]) => judge(k, b, false));
+    fb.innerHTML = h.q === 0
+      ? `El ${h.d} no cabe en el ${h.chunk} (hasta 1 × ${h.d} = ${h.d} se pasa). Entonces el número es el <span class="c-quo">0</span>.`
+      : `La respuesta es <span class="c-quo">${h.q}</span>: ${h.q} × ${h.d} = ${h.q * h.d}, y ${h.q + 1} × ${h.d} = ${(h.q + 1) * h.d} ya se pasa de ${h.chunk}.`;
+  };
+  box.append(tbl, rv, fb);
+}
+
+/* ---------- Controles ---------- */
+function start() {
+  const N = parseInt($('inDividend').value, 10), d = parseInt($('inDivisor').value, 10);
+  const err = $('err');
+  err.textContent = '';
+  if (!Number.isInteger(N) || N < 1 || N > 99999) { err.textContent = 'El número de adentro debe estar entre 1 y 99999.'; return; }
+  if (!Number.isInteger(d) || d < 1 || d > 99) { err.textContent = 'El número de afuera debe estar entre 1 y 99 (¡y no puede ser 0!).'; return; }
+  if (N < d) { err.textContent = 'El número de adentro debe ser mayor o igual que el de afuera.'; return; }
+  steps = gen(N, d);
+  cur = 0;
+  render();
+}
+$('go').onclick = start;
+document.querySelectorAll('.presets button').forEach(b => b.onclick = () => {
+  $('inDividend').value = b.dataset.n; $('inDivisor').value = b.dataset.d; start();
+});
+$('prev').onclick = () => { if (cur > 0) { cur--; render(); } };
+$('next').onclick = () => { if (cur < steps.length - 1) { cur++; render(); } };
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') { if (e.key === 'Enter') start(); return; }
+  if (e.key === 'ArrowRight') $('next').click();
+  if (e.key === 'ArrowLeft') $('prev').click();
+});
+start();
+</script>
+</body>
+</html>
